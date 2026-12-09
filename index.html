@@ -5,12 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Repair Guide</title>
     <style>
-        /* 基础重置与暗室背景 */
+        /* 基础重置与暗室背景，改为垂直居中排列 */
         body {
             margin: 0;
             padding: 0;
             background-color: #0a0a0a;
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
@@ -43,7 +44,7 @@
             position: relative;
             width: 100%;
             height: 100%;
-            background-color: #001a9e; /* 原图的深蓝色 */
+            background-color: #001a9e;
             border-radius: 20px;
             box-shadow: inset 0 0 40px rgba(0,0,0,0.7);
             overflow: hidden;
@@ -52,8 +53,6 @@
             align-items: center;
             padding: 40px;
             box-sizing: border-box;
-            
-            /* 屏幕微弱的闪烁动画 */
             animation: flicker 0.15s infinite;
         }
 
@@ -77,7 +76,7 @@
                 transparent 1px,
                 transparent 3px
             );
-            pointer-events: none; /* 让点击穿透到文字 */
+            pointer-events: none;
             z-index: 10;
         }
 
@@ -93,16 +92,17 @@
             z-index: 11;
         }
 
-        /* 文字内容 */
+        /* 屏幕内部文字内容，保持原样 */
         .content {
             position: relative;
             color: #e0e8ff;
-            font-size: 1.3rem;
+            font-size: 1.2rem;
             line-height: 1.6;
-            letter-spacing: 2px;
+            letter-spacing: 1.5px;
             text-shadow: 0 0 5px rgba(224, 232, 255, 0.7), 0 0 10px rgba(224, 232, 255, 0.3);
             z-index: 5;
-            white-space: pre-wrap; /* 保持原有换行 */
+            white-space: pre-wrap;
+            width: 100%;
         }
 
         /* 可点击词语的样式 */
@@ -110,7 +110,7 @@
             cursor: pointer;
             position: relative;
             transition: all 0.1s;
-            border-bottom: 1px dashed rgba(255, 255, 255, 0.3); /* 提示可以点击 */
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.5);
         }
 
         .clickable:hover {
@@ -119,9 +119,26 @@
             text-shadow: 0 0 8px #fff, 0 0 15px #fff;
         }
         
-        /* 点击时的反馈 */
         .clickable:active {
             transform: scale(0.98);
+        }
+
+        /* 屏幕外部的提示文字 */
+        .hint-outside {
+            margin-top: 30px;
+            color: #666;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-family: sans-serif;
+            animation: pulse 2s infinite;
+        }
+
+        /* 让外部提示微微呼吸，吸引注意力 */
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; color: #88aaff; }
+            100% { opacity: 0.5; }
         }
 
     </style>
@@ -142,7 +159,7 @@ This process
 need precise manipulation of 
 the <span class="clickable" data-cycle="Nana-soldier|Noodle selling|nano-soldering">Nana-soldier</span> apparatus, 
 which requires advanced <span class="clickable" data-cycle="duckity|Ducky party|dexterity">duckity</span> 
-and understanding of <span class="clickable" data-cycle="micro Circles|micro-circus|microcircuitry">micro Circles</span> 
+and understanding of <span class="clickable" data-cycle="micro Circles|micro-circus|microcircuitry">micro Circles</span>. 
 Failure to adhere to <span class="clickable" data-cycle="spectacles|sprinkles|specifications">spectacles</span>
 may result in <span class="clickable" data-cycle="irritated|Incredible|irreparable">irritated</span>
 damage. 
@@ -154,24 +171,70 @@ situated at 123 Innovation Drive, Tech City.
         </div>
     </div>
 
+    <!-- 外部提示语 -->
+    <div class="hint-outside">CLICK WORDS WITH DASHED UNDERLINES TO INTERACT.</div>
+
     <script>
-        // 获取所有可点击的元素
+        let audioCtx;
+
+        // 生成真实的“咔哒”机械按键音
+        function playClickSound() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            // 1. 创建一个极短的白噪声缓冲（0.03秒）
+            const bufferSize = audioCtx.sampleRate * 0.03; 
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            
+            // 用随机数填充白噪声
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+
+            // 2. 创建音频源和滤波器
+            const noiseNode = audioCtx.createBufferSource();
+            noiseNode.buffer = buffer;
+
+            const filter = audioCtx.createBiquadFilter();
+            // 使用带通滤波器模拟塑料/金属碰撞的频段
+            filter.type = 'bandpass';
+            filter.frequency.value = 2500; // 高频带来干脆感
+            filter.Q.value = 1.5;
+
+            // 3. 音量包络（一瞬间爆发，极快消失）
+            const gainNode = audioCtx.createGain();
+            gainNode.gain.setValueAtTime(0.6, audioCtx.currentTime); 
+            // 在 0.02 秒内迅速衰减
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.02);
+
+            // 4. 连接并播放
+            noiseNode.connect(filter);
+            filter.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            noiseNode.start();
+        }
+
+        // 绑定点击事件
         const clickables = document.querySelectorAll('.clickable');
 
         clickables.forEach(el => {
-            // 读取 HTML 中定义的循环词库 (用 | 分隔)
             const words = el.getAttribute('data-cycle').split('|');
             let currentIndex = 0;
 
             el.addEventListener('click', () => {
-                // 移动到下一个词，如果到了末尾就回到第一个
+                playClickSound(); // 播放咔哒声
+
                 currentIndex = (currentIndex + 1) % words.length;
-                
-                // 改变文字内容
                 el.textContent = words[currentIndex];
 
-                // 添加一点点击的视觉反馈（可选，增加真实感）
-                el.style.opacity = '0.5';
+                // 屏幕闪烁反馈
+                el.style.opacity = '0.3';
                 setTimeout(() => {
                     el.style.opacity = '1';
                 }, 50);
