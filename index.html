@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Repair Guide</title>
+    <style>
+        /* 基础重置与暗室背景 */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0a0a0a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+        }
+
+        /* 显示器外框 */
+        .monitor {
+            position: relative;
+            width: 85vw;
+            max-width: 800px;
+            height: 70vh;
+            min-height: 500px;
+            background-color: #111;
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 
+                inset 0 0 20px rgba(0,0,0,0.8),
+                0 20px 50px rgba(0,0,0,0.9),
+                0 0 0 10px #222,
+                0 0 0 12px #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 屏幕部分 */
+        .screen {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background-color: #001a9e; /* 原图的深蓝色 */
+            border-radius: 20px;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.7);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            box-sizing: border-box;
+            
+            /* 屏幕微弱的闪烁动画 */
+            animation: flicker 0.15s infinite;
+        }
+
+        @keyframes flicker {
+            0% { opacity: 0.95; }
+            50% { opacity: 1; }
+            100% { opacity: 0.98; }
+        }
+
+        /* 屏幕扫描线效果 */
+        .scanlines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15),
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            pointer-events: none; /* 让点击穿透到文字 */
+            z-index: 10;
+        }
+
+        /* 屏幕暗角 */
+        .vignette {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            box-shadow: inset 0 0 100px rgba(0,0,0,0.8);
+            pointer-events: none;
+            z-index: 11;
+        }
+
+        /* 文字内容 */
+        .content {
+            position: relative;
+            color: #e0e8ff;
+            font-size: 1.3rem;
+            line-height: 1.6;
+            letter-spacing: 2px;
+            text-shadow: 0 0 5px rgba(224, 232, 255, 0.7), 0 0 10px rgba(224, 232, 255, 0.3);
+            z-index: 5;
+            white-space: pre-wrap; /* 保持原有换行 */
+        }
+
+        /* 可点击词语的样式 */
+        .clickable {
+            cursor: pointer;
+            position: relative;
+            transition: all 0.1s;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.3); /* 提示可以点击 */
+        }
+
+        .clickable:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            text-shadow: 0 0 8px #fff, 0 0 15px #fff;
+        }
+        
+        /* 点击时的反馈 */
+        .clickable:active {
+            transform: scale(0.98);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="monitor">
+        <div class="screen">
+            <div class="scanlines"></div>
+            <div class="vignette"></div>
+            <div class="content">
+Repair Procedure:  
+Locate the primary <span class="clickable" data-cycle="fuzzy cup|Flock cap|flux capacitor">fuzzy cup</span>
+within the <span class="clickable" data-cycle="doodle cave|Door hall cave|dorsal cavity">doodle cave</span>. 
+Engage the <span class="clickable" data-cycle="alligator quilt|Auntie quack|auxiliary quantum">alligator quilt</span> stabilizer 
+using the designated <span class="clickable" data-cycle="California|Calico|calibration">California</span> inter face. 
+This process 
+need precise manipulation of 
+the <span class="clickable" data-cycle="Nana-soldier|Noodle selling|nano-soldering">Nana-soldier</span> apparatus, 
+which requires advanced <span class="clickable" data-cycle="duckity|Ducky party|dexterity">duckity</span> 
+and understanding of <span class="clickable" data-cycle="micro Circles|micro-circus|microcircuitry">micro Circles</span> 
+Failure to adhere to <span class="clickable" data-cycle="spectacles|sprinkles|specifications">spectacles</span>
+may result in <span class="clickable" data-cycle="irritated|Incredible|irreparable">irritated</span>
+damage. 
+For professional assistance, 
+contact the <span class="clickable" data-cycle="author|Autumn|authorized">author</span> service center
+at 1-800-TECH-42, 
+situated at 123 Innovation Drive, Tech City.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 获取所有可点击的元素
+        const clickables = document.querySelectorAll('.clickable');
+
+        clickables.forEach(el => {
+            // 读取 HTML 中定义的循环词库 (用 | 分隔)
+            const words = el.getAttribute('data-cycle').split('|');
+            let currentIndex = 0;
+
+            el.addEventListener('click', () => {
+                // 移动到下一个词，如果到了末尾就回到第一个
+                currentIndex = (currentIndex + 1) % words.length;
+                
+                // 改变文字内容
+                el.textContent = words[currentIndex];
+
+                // 添加一点点击的视觉反馈（可选，增加真实感）
+                el.style.opacity = '0.5';
+                setTimeout(() => {
+                    el.style.opacity = '1';
+                }, 50);
+            });
+        });
+    </script>
+
+</body>
+</html>
